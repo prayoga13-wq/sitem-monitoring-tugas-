@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Task Management Web</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="top-bar">
+      <div>
+        <p class="eyebrow">Workspace</p>
+        <strong>Dashboard Mahasiswa</strong>
+      </div>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
+        <span class="theme-icon" aria-hidden="true">T</span>
+        <span id="themeLabel">Tema Gelap</span>
+      </button>
+    </header>
+
+    <section class="hero-panel" aria-label="Ringkasan aplikasi">
+      <div class="hero-copy">
+        <p class="eyebrow">Student Task Management Web</p>
+        <h1>Sistem Monitoring Tugas Kuliah</h1>
+        <p class="hero-text">Pantau tugas, deadline, mata kuliah, dan progres pengerjaan dalam satu dashboard ringan.</p>
+        <div class="progress-block" aria-label="Progress penyelesaian tugas">
+          <div class="progress-copy">
+            <span>Progress Selesai</span>
+            <strong id="completionRate">0%</strong>
+          </div>
+          <div class="progress-track">
+            <span id="completionBar"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-grid" aria-label="Dashboard jumlah tugas">
+        <article class="metric-card accent-red">
+          <div>
+            <span>Total Tugas</span>
+            <strong id="totalTasks">0</strong>
+          </div>
+          <p>Semua catatan</p>
+        </article>
+        <article class="metric-card accent-blue">
+          <div>
+            <span>Proses</span>
+            <strong id="progressTasks">0</strong>
+          </div>
+          <p>Sedang dikerjakan</p>
+        </article>
+        <article class="metric-card accent-green">
+          <div>
+            <span>Selesai</span>
+            <strong id="doneTasks">0</strong>
+          </div>
+          <p>Sudah beres</p>
+        </article>
+        <article class="metric-card accent-yellow">
+          <div>
+            <span>Dekat Deadline</span>
+            <strong id="urgentTasks">0</strong>
+          </div>
+          <p>Dalam 3 hari</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="deadline-alert hidden" id="deadlineAlert" aria-live="polite">
+      <div>
+        <p class="panel-kicker">Pengingat Deadline</p>
+        <h2 id="deadlineAlertTitle">Ada tugas jatuh tempo</h2>
+      </div>
+      <div id="deadlineAlertList" class="deadline-alert-list"></div>
+    </section>
+
+    <section class="content-grid">
+      <aside class="panel task-form-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="panel-kicker">Input Data</p>
+            <h2 id="formTitle">Tambah Tugas</h2>
+          </div>
+          <button class="icon-button ghost hidden" id="cancelEditBtn" type="button" aria-label="Batal edit" title="Batal edit">&times;</button>
+        </div>
+
+        <div class="storage-note">
+          <strong>Tersimpan otomatis</strong>
+          <p>Data tugas tetap ada setelah web ditutup selama memakai browser yang sama.</p>
+        </div>
+
+        <form id="taskForm" class="task-form">
+          <input type="hidden" id="taskId">
+          <label>
+            Nama tugas
+            <input id="taskName" type="text" placeholder="Contoh: Makalah Sistem Informasi" required>
+          </label>
+          <label>
+            Mata kuliah
+            <input id="courseName" type="text" placeholder="Contoh: Pemrograman Web" required>
+          </label>
+          <label>
+            Deadline
+            <input id="deadline" type="date" required>
+          </label>
+          <label>
+            Status
+            <select id="status" required>
+              <option value="belum">Belum dikerjakan</option>
+              <option value="proses">Proses</option>
+              <option value="selesai">Selesai</option>
+            </select>
+          </label>
+          <label>
+            Catatan
+            <textarea id="notes" rows="4" placeholder="Detail singkat tugas, kelompok, atau referensi"></textarea>
+          </label>
+          <button class="primary-button" type="submit" id="submitBtn">Simpan Tugas</button>
+        </form>
+      </aside>
+
+      <section class="panel task-list-panel">
+        <div class="panel-heading list-heading">
+          <div>
+            <p class="panel-kicker">Active Data</p>
+            <h2>Daftar Tugas</h2>
+          </div>
+          <label class="filter-control">
+            <span>Filter mata kuliah</span>
+            <select id="courseFilter">
+              <option value="all">Semua</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="tool-row" aria-label="Pencarian dan pengurutan tugas">
+          <label class="search-control">
+            <span>Cari tugas</span>
+            <input id="searchInput" type="search" placeholder="Ketik nama tugas atau catatan">
+          </label>
+          <label class="sort-control">
+            <span>Urutkan</span>
+            <select id="sortSelect">
+              <option value="deadline">Deadline terdekat</option>
+              <option value="status">Status pengerjaan</option>
+              <option value="course">Mata kuliah A-Z</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="status-rail" aria-label="Status tugas">
+          <div><span class="dot red"></span><strong id="todoTasks">0</strong><small>Belum</small></div>
+          <div><span class="dot blue"></span><strong id="railProgress">0</strong><small>Proses</small></div>
+          <div><span class="dot green"></span><strong id="railDone">0</strong><small>Selesai</small></div>
+        </div>
+
+        <div id="taskList" class="task-list" aria-live="polite"></div>
+        <div id="emptyState" class="empty-state hidden">
+          <strong>Belum ada tugas</strong>
+          <p>Tambahkan tugas pertama untuk mulai memonitor jadwal kuliah.</p>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <template id="taskTemplate">
+    <article class="task-card">
+      <div class="task-main">
+        <div class="task-title-row">
+          <h3></h3>
+          <span class="status-pill"></span>
+        </div>
+        <p class="course-line"></p>
+        <p class="note-line"></p>
+      </div>
+      <div class="task-meta">
+        <span class="deadline-chip"></span>
+        <div class="task-actions">
+          <button class="small-button next-status" type="button">Status</button>
+          <button class="small-button edit" type="button">Edit</button>
+          <button class="small-button delete" type="button">Hapus</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
